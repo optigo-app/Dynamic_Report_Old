@@ -912,6 +912,15 @@ function FilterField({ label, value, options, onChange, showAll = false }) {
           label={label}
           placeholder={value.length ? "" : "All"}
           InputLabelProps={{ ...params.InputLabelProps, shrink: showAll ? true : params.InputLabelProps.shrink }}
+          sx={{
+            // placeholder "All" → normal dark text instead of faded grey
+            "& .MuiInputBase-input::placeholder": {
+              color: COLORS.text,
+              opacity: 1,
+            },
+            // label color
+            "& .MuiInputLabel-root": { color: COLORS.textMuted },
+          }}
         />
       )}
     />
