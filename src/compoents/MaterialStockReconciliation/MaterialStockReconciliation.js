@@ -359,7 +359,7 @@ const DIAMOND_GROUP = ["DIAMOND", "COLOR STONE", "MISC"];
 const FILTER_CONFIG = {
   diamondGroup: [
     { key: "customer", label: "Customer", dataKey: "istoreCust_Customercode" },
-    { key: "materialtype", label: "Type", dataKey: "materialtypename" },
+    { key: "materialtype", label: "Type", dataKey: "typename" },
     { key: "shape", label: "Shape", dataKey: "shape" },
     { key: "quality", label: "Quality", dataKey: "Quality" },
     { key: "color", label: "Color", dataKey: "colorname" },
@@ -912,15 +912,6 @@ function FilterField({ label, value, options, onChange, showAll = false }) {
           label={label}
           placeholder={value.length ? "" : "All"}
           InputLabelProps={{ ...params.InputLabelProps, shrink: showAll ? true : params.InputLabelProps.shrink }}
-          sx={{
-            // placeholder "All" → normal dark text instead of faded grey
-            "& .MuiInputBase-input::placeholder": {
-              color: COLORS.text,
-              opacity: 1,
-            },
-            // label color
-            "& .MuiInputLabel-root": { color: COLORS.textMuted },
-          }}
         />
       )}
     />
@@ -2422,22 +2413,49 @@ export default function MaterialStockReconciliation() {
   };
 
 
+  /* aaj ki date YYYY-MM-DD format me (local timezone) */
+  const getTodayDate = () => {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  };
+
+  /* unicode-safe base64 encode (material me special character ho to bhi chale) */
+  const toBase64 = (obj) => {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let binary = "";
+    bytes.forEach((b) => (binary += String.fromCharCode(b)));
+    return btoa(binary);
+  };
+
   const handleNavigation = () => {
+    const today = getTodayDate();
+    const otherReportFilter = {
+      serversiderdata: true,
+      startdate: today,
+      enddate: today,
+      Material: material,
+      Status: result?.status || "",
+    };
+
+    const encodedFilter = encodeURIComponent(toBase64(otherReportFilter));
     const tabUrl =
-      'http://nzen/R50B3/task/app/CentralApi?PRT=101' +
-      '&yc=e3tuemVufX17ezIwfX17e29yYWlsMjV9fXt7b3JhaWwyNX19' +
-      '&ifid=Sample1Dx&pid=18662'
+      "http://nzen/R50B3/task/app/CentralApi?PRT=101" +
+      "&yc=e3tuemVufX17ezIwfX17e29yYWlsMjV9fXt7b3JhaWwyNX19" +
+      "&ifid=Sample1Dx&pid=18662" +
+      `&otherreportfilter=${encodedFilter}`;
 
     window.parent?.postMessage(
       {
-        type: 'ADD_TAB',
-        evt: 'DynamicReport',
+        type: "ADD_TAB",
+        evt: "DynamicReport",
         payload: { TabName: "DX RM Bulk Reconciliation", TabUrl: tabUrl },
       },
-      'http://nzen' // restrict the target origin
-    )
-  }
-
+      "http://nzen" // target origin restricted
+    );
+  };
   /* ----------------------------------------------------------------- */
   return (
     <ThemeProvider theme={theme}>
@@ -3026,7 +3044,7 @@ export default function MaterialStockReconciliation() {
                 </Paper>
 
                 <Paper sx={{ ...cardSx, mb: 0, display: "flex", flexDirection: "column" }} elevation={0}>
-                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1.5, mb: 1.5 }} onClick={handleNavigation}>
+                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1.5, mb: 1.5 }}>
                     <Typography sx={{ ...panelTitleSx, mb: 0 }}>Reconciliation Result</Typography>
                     {/* CHANGE 5: hover label "Show Tolerance" on the i icon */}
                     <Tooltip title="Show Tolerance" arrow>
@@ -3102,7 +3120,7 @@ export default function MaterialStockReconciliation() {
                         fullWidth
                         variant="outlined"
                         sx={{ ...outlineBtnSx, mt: "auto" }}
-                      // onClick={handleSaveReconciliation}
+                        onClick={handleNavigation}
                       >
                         Reconcilation Report
                       </Button>
