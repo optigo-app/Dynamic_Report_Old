@@ -359,7 +359,7 @@ const DIAMOND_GROUP = ["DIAMOND", "COLOR STONE", "MISC"];
 const FILTER_CONFIG = {
   diamondGroup: [
     { key: "customer", label: "Customer", dataKey: "istoreCust_Customercode" },
-    { key: "materialtype", label: "Type", dataKey: "typename" },
+    { key: "materialtype", label: "Type", dataKey: "materialtypename" },
     { key: "shape", label: "Shape", dataKey: "shape" },
     { key: "quality", label: "Quality", dataKey: "Quality" },
     { key: "color", label: "Color", dataKey: "colorname" },
@@ -912,6 +912,15 @@ function FilterField({ label, value, options, onChange, showAll = false }) {
           label={label}
           placeholder={value.length ? "" : "All"}
           InputLabelProps={{ ...params.InputLabelProps, shrink: showAll ? true : params.InputLabelProps.shrink }}
+          sx={{
+            // placeholder "All" → normal dark text instead of faded grey
+            "& .MuiInputBase-input::placeholder": {
+              color: COLORS.text,
+              opacity: 1,
+            },
+            // label color
+            "& .MuiInputLabel-root": { color: COLORS.textMuted },
+          }}
         />
       )}
     />
