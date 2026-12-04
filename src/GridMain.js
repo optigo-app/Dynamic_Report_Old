@@ -44,6 +44,7 @@ import WIPMis from "./compoents/WIPMis/WIPMis";
 import MaterialStockReconciliation from "./compoents/MaterialStockReconciliation/MaterialStockReconciliation";
 import LiveStockValuation from "./compoents/LiveStockValuation/LiveStockValuation";
 import SignageDisplayUpload from "./compoents/SignageDisplayUpload/SignageDisplayUpload";
+import GoldProductionSaleSummary from "./compoents/GoldProductionSaleSummary/GoldProductionSaleSummary";
 
 // Test73  :-    http://nzen/testreport/?sv=/e3tsaXZlLm9wdGlnb2FwcHMuY29tfX17ezIwfX17e3Rlc3Q3M319e3t0ZXN0NzN9fQ==/1&ifid=WorkerReportPro&pid=18223
 // http://localhost:3000/testreport/?sv=/e3tsaXZlLm9wdGlnb2FwcHMuY29tfX17ezIwfX17e3Rlc3Q3M319e3t0ZXN0NzN9fQ==/1&ifid=WorkerReportPro&pid=18223
@@ -239,6 +240,8 @@ const GridMain = () => {
       return <LiveStockValuation />;
     } else if (pid == 18278) {
       return <SignageDisplayUpload />;
+    } else if (pid == 18676) {
+      return <GoldProductionSaleSummary />;
     } else {
       return (
         <div style={{ textAlign: "center", marginTop: "20%" }}>Invalid PID</div>

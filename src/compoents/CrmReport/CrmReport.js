@@ -100,6 +100,7 @@ import {
 } from "lucide-react";
 import "./CrmReport.scss";
 import axios from "axios";
+import DOMPurify from "dompurify";
 import { GiMetalBar } from "react-icons/gi";
 
 /* ══════════════════════════════════════════════
@@ -416,26 +417,19 @@ const mapPaymentBehaviour = (rd) => {
    CustomerNotes -> right sidebar notes list
    Notes come back with a custom-encoded HTML string
    (e.g. "@lt;span@nbsp;style@eqlt;..."), so decode
-   the placeholders back to real HTML then strip tags
-   to get plain, displayable text.
+   the placeholders back to real HTML and sanitize it
+   before rendering the rich-text formatting.
    ══════════════════════════════════════════════ */
 const NOTE_COLORS = ["#7367f0", "#28c76f", "#ff9f43", "#ea5455", "#1e9ff2"];
-
-const stripHtml = (html) => {
-  if (!html) return "";
-  if (typeof window === "undefined" || typeof document === "undefined") return html;
-  const div = document.createElement("div");
-  div.innerHTML = html;
-  return (div.textContent || div.innerText || "").trim();
-};
 
 const decodeNoteEntities = (str) => {
   if (!str) return "";
 
   // custom "@xxx;" format -> standard "&xxx;"
   let s = str
-    .replace(/@(lt|gt|quot|amp|nbsp|apos|#\d+|#x[0-9a-f]+);/gi, "&$1;")
-    .replace(/@eqlt;/g, "=");
+    .replace(/@(lt|gt|quot|amp|nbsp|apos);/gi, (_, entity) => `&${entity.toLowerCase()};`)
+    .replace(/@(#\d+|#x[0-9a-f]+);/gi, "&$1;")
+    .replace(/@eqlt;/gi, "=");
 
   // decode repeatedly to handle double encoding (&amp;nbsp; -> &nbsp; -> space)
   const txt = document.createElement("textarea");
@@ -450,14 +444,15 @@ const decodeNoteEntities = (str) => {
   return s.replace(/&nbsp;/gi, " ").replace(/\u00a0/g, " ");
 };
 
-const htmlToPlainText = (html) => {
-  if (!html) return "";
-  return html
-    .replace(/<br\s*\/?>/gi, "\n")                // <br> -> newline
-    .replace(/<\/(div|p|li|h[1-6])>/gi, "\n")     // closing block tag -> newline
-    .replace(/<[^>]+>/g, "")                      // remove remaining tags
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+const sanitizeNoteHtml = (html) => {
+  const htmlWithLineBreaks = html && !/<[a-z][\s\S]*>/i.test(html)
+    ? html.replace(/\r?\n/g, "<br />")
+    : html;
+
+  return DOMPurify.sanitize(htmlWithLineBreaks || "", {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["form", "input", "button", "textarea", "select", "iframe", "object", "embed"],
+  });
 };
 
 const mapCustomerNotes = (rd) => {
@@ -465,7 +460,7 @@ const mapCustomerNotes = (rd) => {
   return rd.map((item, i) => ({
     id: i,
     by: item.DisplayName,
-    note: htmlToPlainText(decodeNoteEntities(item.Note)),
+    note: sanitizeNoteHtml(decodeNoteEntities(item.Note)),
     color: NOTE_COLORS[i % NOTE_COLORS.length],
   }));
 };
@@ -1642,12 +1637,12 @@ const CrmReport = () => {
                     <Typography className="crm_note_by" noWrap>{note.by}</Typography>
                   </Box>
                 </Box>
-                <Typography
+                <Box
                   className="crm_note_text"
-                  sx={{ whiteSpace: "pre-line", wordBreak: "break-word" }}
-                >
-                  {note.note}
-                </Typography>              </Box>
+                  sx={{ wordBreak: "break-word" }}
+                  dangerouslySetInnerHTML={{ __html: note.note }}
+                />
+              </Box>
             ))}
             {(!displayCustomerNotes || !displayCustomerNotes.length) && (
               <Typography sx={{ fontSize: 11, color: "#9e9e9e", fontFamily: "Poppins" }}>No notes yet.</Typography>

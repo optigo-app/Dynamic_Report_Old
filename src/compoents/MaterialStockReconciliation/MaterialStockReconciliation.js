@@ -18,7 +18,7 @@ import {
   TableRow,
   TableCell,
   TableContainer,
-  Checkbox, 
+  Checkbox,
   Chip,
   CircularProgress,
   Autocomplete,
@@ -103,7 +103,7 @@ const framePulse = (color) => keyframes`
 const theme = createTheme({
   palette: {
     primary: { main: COLORS.purple, dark: COLORS.purpleDark, light: COLORS.purpleLight },
-    success: { main: COLORS.success }, 
+    success: { main: COLORS.success },
     error: { main: COLORS.danger },
     warning: { main: COLORS.warning },
     background: { default: COLORS.bg },
@@ -1735,38 +1735,38 @@ export default function MaterialStockReconciliation() {
      CHANGED: first look in IndexedDB (fresh cache = no API call). If there
      is no fresh cache, call the API, normalize, show it, and save it into
      IndexedDB for next time. */
-   /* Load material-wise data whenever the selected material changes.
-   The API is called every time (no local caching). */
-useEffect(() => {
-  if (!material) {
-    setRawData([]);
-    setDataLoading(false);
-    return;
-  }
-  const selected = materialList.find((m) => m.itemname === material);
-  if (!selected) return;
-
-  let cancelled = false;
-  setDataLoading(true);
-  setRawData([]);
-
-  (async () => {
-    try {
-      const res = await GetmaterialWiseData(selected.itemid);
-      const rows = toArray(res).map((r, i) => normalizeRow(r, material, i));
-      if (!cancelled) setRawData(rows);
-    } catch (err) {
-      console.error("GetmaterialWiseData failed:", err);
-      if (!cancelled) setRawData([]);
-    } finally {
-      if (!cancelled) setDataLoading(false);
+  /* Load material-wise data whenever the selected material changes.
+  The API is called every time (no local caching). */
+  useEffect(() => {
+    if (!material) {
+      setRawData([]);
+      setDataLoading(false);
+      return;
     }
-  })();
+    const selected = materialList.find((m) => m.itemname === material);
+    if (!selected) return;
 
-  return () => {
-    cancelled = true;
-  };
-}, [material, materialList]);
+    let cancelled = false;
+    setDataLoading(true);
+    setRawData([]);
+
+    (async () => {
+      try {
+        const res = await GetmaterialWiseData(selected.itemid);
+        const rows = toArray(res).map((r, i) => normalizeRow(r, material, i));
+        if (!cancelled) setRawData(rows);
+      } catch (err) {
+        console.error("GetmaterialWiseData failed:", err);
+        if (!cancelled) setRawData([]);
+      } finally {
+        if (!cancelled) setDataLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [material, materialList]);
 
   /* NEW: Today's reconcile summary (KPI card) */
   const loadReconSummary = useCallback(async () => {
@@ -2412,6 +2412,23 @@ useEffect(() => {
     }
   };
 
+
+  const handleNavigation = () => {
+    const tabUrl =
+      'http://nzen/R50B3/task/app/CentralApi?PRT=101' +
+      '&yc=e3tuemVufX17ezIwfX17e29yYWlsMjV9fXt7b3JhaWwyNX19' +
+      '&ifid=Sample1Dx&pid=18662'
+
+    window.parent?.postMessage(
+      {
+        type: 'ADD_TAB',
+        evt: 'DynamicReport',
+        payload: { TabName: "DX RM Bulk Reconciliation", TabUrl: tabUrl },
+      },
+      'http://nzen' // restrict the target origin
+    )
+  }
+
   /* ----------------------------------------------------------------- */
   return (
     <ThemeProvider theme={theme}>
@@ -3000,7 +3017,7 @@ useEffect(() => {
                 </Paper>
 
                 <Paper sx={{ ...cardSx, mb: 0, display: "flex", flexDirection: "column" }} elevation={0}>
-                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1.5, mb: 1.5 }}>
+                  <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1.5, mb: 1.5 }} onClick={handleNavigation}>
                     <Typography sx={{ ...panelTitleSx, mb: 0 }}>Reconciliation Result</Typography>
                     {/* CHANGE 5: hover label "Show Tolerance" on the i icon */}
                     <Tooltip title="Show Tolerance" arrow>

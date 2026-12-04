@@ -1,0 +1,135 @@
+$blue: #0d63e8;
+$border: #d9dee7;
+$ink: #14213d;
+$red: #e11d2e;
+$green: #138a1f;
+
+.gps {
+  padding: 16px 24px 40px;
+  background: white;
+  min-height: 100%;
+  font-family: 'Poppins', sans-serif;
+  color: $ink;
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &--metal { width: 220px; }
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__metal-icon { color: $ink; }
+
+  &__date-range {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .MuiFormControl-root { width: 200px; }
+  }
+
+  &__dash { color: #6b7280; }
+
+  &__actions {
+    display: flex;
+    gap: 16px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    min-width: 150px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+
+    &:focus-visible { outline: 3px solid rgba($blue, 0.35); outline-offset: 2px; }
+
+    &--primary {
+      background: $blue;
+      border: 1px solid $blue;
+      color: #fff;
+      &:hover { background: darken($blue, 6%); }
+    }
+
+    &--outline {
+      background: #fff;
+      border: 1px solid $blue;
+      color: $blue;
+      &:hover { background: rgba($blue, 0.06); }
+    }
+  }
+
+  &__table {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid $border;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    border-bottom: 1px solid $border;
+    &:last-child { border-bottom: 0; }
+  }
+
+  &__cell {
+    padding: 14px 22px;
+    font-size: 20px;
+    line-height: 1.3;
+
+    &--label { border-right: 1px solid $border; text-decoration: underline; cursor: pointer;}
+    &--value { font-variant-numeric: tabular-nums; }
+  }
+
+  &__row--wastage .gps__cell {
+    color: $red;
+    font-weight: 700;
+  }
+
+  &__row--purity {
+    .gps__cell--label { color: $green; font-weight: 700; }
+    .gps__cell--value { color: $red; }
+  }
+
+  &__purity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+  }
+
+  @media (max-width: 720px) {
+    padding: 12px;
+
+    &__field--metal,
+    &__date-range .MuiFormControl-root { width: 100%; }
+    &__date-range { width: 100%; }
+    &__actions { width: 100%; .gps__btn { flex: 1; } }
+    &__cell { font-size: 16px; padding: 12px 14px; }
+    &__row { grid-template-columns: 50% 50%; }
+  }
+}

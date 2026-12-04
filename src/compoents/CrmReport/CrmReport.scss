@@ -1716,6 +1716,59 @@
     color: #4a4554 !important;
     line-height: 1.5;
     padding-left: 31px;
+    overflow-wrap: anywhere;
+
+    p,
+    div {
+      margin: 0 0 4px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    ul,
+    ol {
+      margin: 4px 0 4px 18px;
+      padding: 0;
+    }
+
+    li {
+      margin: 2px 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-size: 11px;
+      font-weight: 600;
+      margin: 4px 0;
+      line-height: 1.4;
+    }
+
+    a {
+      color: #7367f0;
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    td,
+    th {
+      padding: 3px 4px;
+      border: 1px solid #ede9f8;
+    }
   }
 }
 
