@@ -359,7 +359,7 @@ const DIAMOND_GROUP = ["DIAMOND", "COLOR STONE", "MISC"];
 const FILTER_CONFIG = {
   diamondGroup: [
     { key: "customer", label: "Customer", dataKey: "istoreCust_Customercode" },
-    { key: "materialtype", label: "Type", dataKey: "typename" },
+    { key: "materialtype", label: "Type", dataKey: "materialtypename" },
     { key: "shape", label: "Shape", dataKey: "shape" },
     { key: "quality", label: "Quality", dataKey: "Quality" },
     { key: "color", label: "Color", dataKey: "colorname" },
