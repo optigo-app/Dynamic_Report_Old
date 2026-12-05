@@ -132,9 +132,22 @@ const formatDatePretty = (date) => {
 // Returns { startDate, endDate } for the CURRENT calendar month
 const getThisMonthRange = () => {
   const now = new Date();
-  const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-  const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0); // last day of this month
+  const startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999); // last day, end of day
   return { startDate, endDate };
+};
+
+
+// Compare by calendar day, ignoring time of day and timezone drift
+const toDayNumber = (d) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+const isWithinRange = (raw, range) => {
+  if (!raw) return false;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return false;
+  const day = toDayNumber(d);
+  return day >= toDayNumber(range.startDate) && day <= toDayNumber(range.endDate);
 };
 
 // Remaining days = jobpromisedate - expstartdate.
@@ -395,12 +408,16 @@ const applyRowFilters = (rows, fieldMap, filters, dateCtx) => {
       if (deliveryStatus === 'Delayed' && !isDeclined) return false;
     }
 
+    // if (orderNo.length === 0 && !isAllDates && dateRange.startDate && dateRange.endDate) {
+    //   const raw = getField(row, fieldMap, dateField);
+    //   if (!raw) return false; // no date at all → excluded, same as before
+    //   const d = new Date(raw);
+    //   if (Number.isNaN(d.getTime())) return false; // unparsable date → excluded
+    //   if (d < dateRange.startDate || d > dateRange.endDate) return false;
+    // }
     if (orderNo.length === 0 && !isAllDates && dateRange.startDate && dateRange.endDate) {
       const raw = getField(row, fieldMap, dateField);
-      if (!raw) return false; // no date at all → excluded, same as before
-      const d = new Date(raw);
-      if (Number.isNaN(d.getTime())) return false; // unparsable date → excluded
-      if (d < dateRange.startDate || d > dateRange.endDate) return false;
+      if (!isWithinRange(raw, dateRange)) return false;
     }
     return true;
   });
@@ -1016,7 +1033,8 @@ const WIPMis = () => {
   };
 
   const openDatePicker = (e) => {
-    setStagingRange({ startDate: dateRange.startDate, endDate: dateRange.startDate });
+    // setStagingRange({ startDate: dateRange.startDate, endDate: dateRange.startDate });
+    setStagingRange({ startDate: dateRange.startDate, endDate: dateRange.endDate });
     setPickerAnchor(e.currentTarget);
   };
 
@@ -1035,15 +1053,10 @@ const WIPMis = () => {
 
   const dateFilteredRows = useMemo(() => {
     if (isAllDates || !dateRange.startDate || !dateRange.endDate) return rawRows;
-    return rawRows.filter((row) => {
-      const raw = getField(row, fieldMap, dateField);
-      if (!raw) return false;
-      const d = new Date(raw);
-      if (Number.isNaN(d.getTime())) return false;
-      return d >= dateRange.startDate && d <= dateRange.endDate;
-    });
+    return rawRows.filter((row) =>
+      isWithinRange(getField(row, fieldMap, dateField), dateRange)
+    );
   }, [rawRows, fieldMap, isAllDates, dateRange, dateField]);
-
   const filterOptionSets = useMemo(() => {
     const locSet = new Set();
     const custSet = new Set();

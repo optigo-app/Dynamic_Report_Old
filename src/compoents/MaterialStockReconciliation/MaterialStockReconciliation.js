@@ -3129,6 +3129,7 @@ export default function MaterialStockReconciliation() {
                         fullWidth
                         variant="outlined"
                         sx={{ ...outlineBtnSx, mt: "auto" }}
+                        onMouseDown={(e) => e.preventDefault()}   // keeps focus in the input, so no blur and no "Required"
                         onClick={handleNavigation}
                       >
                         Reconcilation Report
